@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+}
+
+.cm-editor {
+  height: 100%;
+  font-size: 13.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.cm-scroller {
+  overflow: auto;
+}
+
+/* Crisp academic paper styling for the instant live draft preview */
+.latex-draft-paper {
+  font-family: Georgia, "Times New Roman", Cambria, serif;
+  line-height: 1.65;
+  color: #1e293b;
+}
+
+.latex-draft-paper h1.doc-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.35rem;
+  color: #0f172a;
+}
+
+.latex-draft-paper .doc-meta {
+  text-align: center;
+  color: #475569;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.latex-draft-paper .doc-abstract {
+  background: #f8fafc;
+  border-left: 3px solid #6366f1;
+  padding: 0.85rem 1rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.94rem;
+}
+
+.latex-draft-paper h2 {
+  font-size: 1.28rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.2rem;
+  color: #0f172a;
+}
+
+.latex-draft-paper h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-top: 1.15rem;
+  margin-bottom: 0.35rem;
+  color: #1e293b;
+}
+
+.latex-draft-paper h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.latex-draft-paper p {
+  margin: 0.65rem 0;
+}
+
+.latex-draft-paper ul,
+.latex-draft-paper ol {
+  margin: 0.6rem 0;
+  padding-left: 1.5rem;
+}
+
+.latex-draft-paper ul {
+  list-style-type: disc;
+}
+
+.latex-draft-paper ol {
+  list-style-type: decimal;
+}
+
+.latex-draft-paper code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #f1f5f9;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.88em;
+}
+
+.latex-draft-paper pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.85rem 0;
+  font-size: 0.85rem;
+}
+
+.latex-draft-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.latex-draft-paper th,
+.latex-draft-paper td {
+  border-bottom: 1px solid #cbd5e1;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+}
+
+.latex-draft-paper th {
+  border-top: 2px solid #0f172a;
+  border-bottom: 1.5px solid #0f172a;
+  font-weight: 700;
+}
+
+.latex-draft-paper .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+}
