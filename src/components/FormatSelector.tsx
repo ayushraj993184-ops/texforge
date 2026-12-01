@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Check, Loader2, Play, Search, Sparkles } from 'lucide-react';
-import type { FormatCategory, OutputFormat } from '../../shared/types';
+import type { BackendMode, FormatCategory, OutputFormat } from '../../shared/types';
 import type { FormatPreset } from '../api';
 
 interface FormatSelectorProps {
+  backendMode: BackendMode;
   formats: OutputFormat[];
   presets: FormatPreset[];
   selectedIds: string[];
@@ -24,6 +25,7 @@ const CATEGORY_LABELS: Array<{ id: 'all' | FormatCategory; label: string }> = [
 ];
 
 export function FormatSelector({
+  backendMode,
   formats,
   presets,
   selectedIds,
@@ -69,7 +71,9 @@ export function FormatSelector({
         <div>
           <h2 className="text-sm font-bold">Output Formats</h2>
           <p className="text-xs text-slate-400">
-            Select one or many formats to batch-convert simultaneously
+            {backendMode === 'server'
+              ? 'Select one or many formats to batch-convert simultaneously'
+              : 'Browser Mode active: 16 formats run offline in-browser; server-only formats need a connected backend'}
           </p>
         </div>
 
@@ -168,6 +172,7 @@ export function FormatSelector({
       <div className="grid max-h-60 grid-cols-1 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-2">
         {filtered.map((fmt) => {
           const checked = selectedSet.has(fmt.id);
+          const serverOnlyInBrowser = backendMode === 'browser' && !fmt.browserSupported;
           return (
             <button
               key={fmt.id}
@@ -181,7 +186,7 @@ export function FormatSelector({
                   : darkMode
                     ? 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
                     : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300'
-              }`}
+              } ${serverOnlyInBrowser ? 'opacity-65' : ''}`}
             >
               <span
                 className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
@@ -197,8 +202,15 @@ export function FormatSelector({
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-1">
                   <span className="truncate text-xs font-semibold">{fmt.label}</span>
-                  <span className="shrink-0 rounded bg-slate-500/15 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
-                    {fmt.extension}
+                  <span className="flex shrink-0 items-center gap-1">
+                    {serverOnlyInBrowser && (
+                      <span className="rounded bg-amber-500/15 px-1 py-0.5 text-[9px] font-semibold text-amber-400">
+                        Server
+                      </span>
+                    )}
+                    <span className="rounded bg-slate-500/15 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                      {fmt.extension}
+                    </span>
                   </span>
                 </span>
                 <span className="mt-0.5 line-clamp-1 block text-[11px] text-slate-400">

@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileText,
   Loader2,
+  Printer,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -264,7 +265,9 @@ export function PreviewPane({
   darkMode,
   onChangeMode,
 }: PreviewPaneProps) {
+  const htmlFrameRef = useRef<HTMLIFrameElement>(null);
   const draftHtml = useMemo(() => renderInstantLatexPreview(texSource), [texSource]);
+  const isPrintSheet = Boolean(selectedResult?.outputFilename?.endsWith('.print.html'));
 
   return (
     <div
@@ -339,6 +342,16 @@ export function PreviewPane({
                 {selectedResult.outputFilename}
               </span>
               <div className="flex items-center gap-2">
+                {isPrintSheet && (
+                  <button
+                    type="button"
+                    onClick={() => htmlFrameRef.current?.contentWindow?.print()}
+                    className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500"
+                  >
+                    <Printer className="h-3 w-3" />
+                    <span>Print / Save PDF</span>
+                  </button>
+                )}
                 <a
                   href={selectedResult.previewUrl}
                   target="_blank"
@@ -361,6 +374,7 @@ export function PreviewPane({
               </div>
             </div>
             <iframe
+              ref={htmlFrameRef}
               title={selectedResult.outputFilename || 'HTML Preview'}
               src={selectedResult.previewUrl}
               className="w-full flex-1 bg-white"

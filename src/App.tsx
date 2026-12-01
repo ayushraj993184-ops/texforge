@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Code2, Eye, FileOutput, AlertCircle, X } from 'lucide-react';
 import {
   DEFAULT_CONVERSION_OPTIONS,
+  type BackendMode,
   type BatchConversionResponse,
   type ConversionOptions,
   type ConversionResultItem,
@@ -13,11 +14,12 @@ import {
 import {
   convertProject,
   createProjectFromTemplate,
+  createProjectFromText,
   deleteProjectFileApi,
   fetchFormats,
-  fetchHealth,
   fetchProjectFile,
   fetchTemplates,
+  initializeBackend,
   saveProjectFile,
   setMainFileApi,
   uploadFilesToProject,
@@ -38,6 +40,8 @@ export function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [mobileTab, setMobileTab] = useState<MobileTab>('editor');
 
+  const [backendMode, setBackendMode] = useState<BackendMode>('server');
+  const [apiBase, setApiBase] = useState<string>('');
   const [health, setHealth] = useState<EngineHealth | null>(null);
   const [formats, setFormats] = useState<OutputFormat[]>([]);
   const [presets, setPresets] = useState<FormatPreset[]>([]);
@@ -100,13 +104,17 @@ export function App() {
     let mounted = true;
     const init = async () => {
       try {
-        const [healthRes, fmtRes, tplRes] = await Promise.all([
-          fetchHealth(),
+        const backend = await initializeBackend();
+        if (!mounted) return;
+        setBackendMode(backend.mode);
+        setApiBase(backend.apiBase);
+        setHealth(backend.engines);
+
+        const [fmtRes, tplRes] = await Promise.all([
           fetchFormats(),
           fetchTemplates(),
         ]);
         if (!mounted) return;
-        setHealth(healthRes.engines);
         setFormats(fmtRes.formats);
         setPresets(fmtRes.presets);
         setTemplates(tplRes.templates);
@@ -126,6 +134,38 @@ export function App() {
       mounted = false;
     };
   }, [activateProject]);
+
+  const handleConnectBackend = async (nextUrl: string) => {
+    // Snapshot all text files from current project before switching backends
+    const snapshot: Record<string, string> = { ...fileContents };
+    if (project) {
+      for (const f of project.files) {
+        if (f.isText && snapshot[f.path] === undefined) {
+          const res = await fetchProjectFile(project.projectId, f.path).catch(() => null);
+          if (res) snapshot[f.path] = res.content;
+        }
+      }
+    }
+
+    const backend = await initializeBackend(nextUrl);
+    setBackendMode(backend.mode);
+    setApiBase(backend.apiBase);
+    setHealth(backend.engines);
+
+    const [fmtRes, tplRes] = await Promise.all([fetchFormats(), fetchTemplates()]);
+    setFormats(fmtRes.formats);
+    setPresets(fmtRes.presets);
+    setTemplates(tplRes.templates);
+
+    if (project && Object.keys(snapshot).length > 0) {
+      const migrated = await createProjectFromText(project.name, snapshot, project.mainFile);
+      await activateProject(migrated);
+    } else {
+      const defaultTplId = tplRes.templates[0]?.id || 'academic-paper';
+      const fresh = await createProjectFromTemplate(defaultTplId);
+      await activateProject(fresh);
+    }
+  };
 
   const handleSelectTemplate = async (templateId: string) => {
     try {
@@ -317,6 +357,8 @@ export function App() {
       />
 
       <Header
+        backendMode={backendMode}
+        apiBase={apiBase}
         health={health}
         templates={templates}
         projectName={project?.name || 'Loading workspace…'}
@@ -324,6 +366,7 @@ export function App() {
         onToggleDark={() => setDarkMode((d) => !d)}
         onSelectTemplate={(id) => void handleSelectTemplate(id)}
         onTriggerUpload={() => uploadInputRef.current?.click()}
+        onConnectBackend={handleConnectBackend}
       />
 
       {errorBanner && (
@@ -441,6 +484,7 @@ export function App() {
             }`}
           >
             <FormatSelector
+              backendMode={backendMode}
               formats={formats}
               presets={presets}
               selectedIds={selectedFormats}

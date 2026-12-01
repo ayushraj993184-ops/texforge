@@ -18,7 +18,10 @@ export interface OutputFormat {
   description: string;
   previewMode: PreviewMode;
   popular?: boolean;
+  browserSupported?: boolean;
 }
+
+export type BackendMode = 'server' | 'browser';
 
 export type PdfEngineMode = 'tectonic' | 'pandoc-tectonic';
 export type MathRenderMode = 'mathjax' | 'katex' | 'mathml' | 'unicode' | 'tex';

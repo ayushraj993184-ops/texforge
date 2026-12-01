@@ -39,6 +39,14 @@ pnpm start
 
 Open `http://localhost:3000` in your browser.
 
+## GitHub Pages & Browser Standalone Mode
+
+TeXForge automatically detects when it is hosted statically (such as on GitHub Pages) and enables **Browser Standalone Mode**, supporting client-side `.tex`/`.zip` loading, KaTeX live preview, Print-to-PDF, and pure-JS exports for Word (`.docx`), HTML5, Markdown, GFM, CommonMark, RTF, Typst, reStructuredText, Org-mode, AsciiDoc, Plain Text, Reveal.js slides, Jupyter `.ipynb`, AST JSON, and `.zip` bundles.
+
+You can also connect any running local or tunneled TeXForge server URL from the **Browser Engine · Connect Server** button in the header to enable full Tectonic PDF and all 28 Pandoc formats.
+
+The [deploy-pages.yml](.github/workflows/deploy-pages.yml) workflow automatically builds (`VITE_BASE_PATH=/texforge/`) and publishes `dist/` to GitHub Pages on pushes to `main`.
+
 ## Testing & Verification
 
 ```bash
